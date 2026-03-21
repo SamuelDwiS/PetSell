@@ -11,4 +11,8 @@ class Dashboard extends BaseController
     {
         return view('user/pages/dashboard');
     }
+
+
+
+
 }

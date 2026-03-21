@@ -11,12 +11,18 @@ use App\Controllers\Admin\Users;
  */
 // User Routes
 $routes->get('/', 'User\Home::index');
+// $routes->get('dashboard', 'User\Dashboard::index');
 
-$routes->group('user', ['filter' => 'auth'], function ($routes) {
-    $routes->get('dashboard', 'User\Dashboard::index');
-    $routes->resource('listings', ['controller' => 'Listings']);
-    $routes->resource('users', ['controller' => 'Users']);
-    $routes->resource('categories', ['controller' => 'Categories']);
+$routes->group('user', ['filter' => 'login'], function ($routes) {
+    $routes->get('dashboard','User\ProfileUser::dashboard');
+    $routes->get('profile_account', 'User\ProfileUser::accountDetails');
+    $routes->post('update_profile', 'User\ProfileUser::updateProfile');
+
+
+    // $routes->presenter('profile', ['controller' => 'User\ProfileUser']);
+    // $routes->resource('listings', ['controller' => 'User\ManageListings']);
+    // $routes->resource('users', ['controller' => 'Users']);
+    // $routes->resource('categories', ['controller' => 'Categories']);
 });
 
 

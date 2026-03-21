@@ -148,6 +148,7 @@ class CreateAuthTables extends Migration
 
     //--------------------------------------------------------------------
 
+
     public function down()
     {
         // drop constraints first to prevent errors

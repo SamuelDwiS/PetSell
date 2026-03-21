@@ -30,7 +30,7 @@
 								        <a class="nav-link" id="tab-orders-link" data-toggle="tab" href="#tab-orders" role="tab" aria-controls="tab-orders" aria-selected="false">Orders</a>
 								    </li> -->
 								    <li class="nav-item">
-								        <a class="nav-link" id="tab-downloads-link" data-toggle="tab" href=" " role="tab" aria-controls="tab-downloads" aria-selected="false">Add Listings</a>
+								        <a class="nav-link" id="tab-downloads-link" data-toggle="tab" href="#tab-orders" role="tab" aria-controls="tab-downloads" aria-selected="false">Listings</a>
 								    </li>
 								    <li class="nav-item">
 								        <a class="nav-link" id="tab-address-link" data-toggle="tab" href="#tab-address" role="tab" aria-controls="tab-address" aria-selected="false">Adresses</a>
@@ -69,15 +69,15 @@
 								    		<div class="col-lg-6">
 								    			<div class="card card-dashboard">
 								    				<div class="card-body">
-								    					<h3 class="card-title"> Address</h3><!-- End .card-title -->
+								    					<h3 class="card-title">Profile Account</h3><!-- End .card-title -->
 
-														<p>User Name<br>
-														User Company<br>
-														John str<br>
-														New York, NY 10001<br>
-														1-234-987-6543<br>
-														yourmail@mail.com<br>
-														<a href="">Edit <i class="icon-edit"></i></a></p>
+														<p><?=$user['first_name']. ' ' . $user['last_name']?><br>
+														<?= $user['date_of_birth'] ?><br>
+														<?=  $user['street']. ', ' .$user['city'] ?><br>
+														<?= $user['state'] ?><br>
+														<?= $user['phone_number'] ?><br>
+														<?= $user['postal_code'] ?><br>
+														<a href=" <?= site_url('user/profile_account') ?>">Edit <i class="icon-edit"></i></a></p>
 								    				</div><!-- End .card-body -->
 								    			</div><!-- End .card-dashboard -->
 								    		</div><!-- End .col-lg-6 -->
@@ -93,7 +93,7 @@
 								    			</div><!-- End .card-dashboard -->
 								    		</div><!-- End .col-lg-6 -->
 								    	</div><!-- End .row -->
-								    </div><!-- .End .tab-pane -->
+								    </div>
 
 								    <div class="tab-pane fade" id="tab-account" role="tabpanel" aria-labelledby="tab-account-link">
 								    	<form action="#">

@@ -57,10 +57,6 @@ class CreateUserProfileTable extends Migration
                 'constraint' => 20,
                 'null' => true,
             ],
-            'email' => [
-                'type' => 'VARCHAR',
-                'constraint' => 100,
-            ],
             'phone_number' => [
                 'type' => 'VARCHAR',
                 'constraint' => 20,
@@ -82,7 +78,7 @@ class CreateUserProfileTable extends Migration
         ]);
         $this->forge->addKey('profile_id', true);
         // $this->forge->addForeignKey('user_id', 'users', 'user_id', '', '');
-        $this->forge->addForeignKey('user_id', 'users', 'id', 'cascade', 'cascade');
+        $this->forge->addForeignKey('user_id', 'users', 'id', 'CASCADE', 'CASCADE');
         $this->forge->createTable('user_profiles');
     }
 
