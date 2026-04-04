@@ -29,12 +29,12 @@
                             <div class="row">
                                 <div class="col-sm-6">
                                     <label>First Name *</label>
-                                    <input type="text" class="form-control" name="first_name" value="<?= old('first_name', $user['first_name'] ?? '') ?>"  required >
+                                    <input type="text" class="form-control" name="first_name" value="<?= old('first_name', $user['first_name'] ?? '') ?>" required>
                                 </div><!-- End .col-sm-6 -->
 
                                 <div class="col-sm-6">
                                     <label>Last Name *</label>
-                                    <input type="text" class="form-control" name="last_name"  value="<?= old('last_name', $user['last_name'] ?? '') ?>"  required>
+                                    <input type="text" class="form-control" name="last_name" value="<?= old('last_name', $user['last_name'] ?? '') ?>" required>
                                 </div><!-- End .col-sm-6 -->
                             </div><!-- End .row -->
 
@@ -45,13 +45,13 @@
                             <input type="text" class="form-control" name="state"  required> -->
 
                             <label>Street address *</label>
-                            <input type="text" class="form-control" name="street"   placeholder="House number and Street name"  required value="<?= old('street', $user['street'] ?? '') ?>">
+                            <input type="text" class="form-control" name="street" placeholder="House number and Street name" required value="<?= old('street', $user['street'] ?? '') ?>">
                             <!-- <input type="text" class="form-control" name="street"  placeholder="Appartments, suite, unit etc ..." required> -->
 
                             <div class="row">
                                 <div class="col-sm-6">
                                     <label>Town / City *</label>
-                                    <input type="text" class="form-control" name="city"  required value="<?= old('city', $user['city'] ?? '') ?>">
+                                    <input type="text" class="form-control" name="city" required value="<?= old('city', $user['city'] ?? '') ?>">
                                 </div><!-- End .col-sm-6 -->
 
                                 <div class="col-sm-6">
@@ -63,7 +63,7 @@
                             <div class="row">
                                 <div class="col-sm-6">
                                     <label>Postcode / ZIP *</label>
-                                    <input type="text" class="form-control" name="postal_code"  required value="<?= old('postal_code', $user['postal_code'] ?? '') ?>">
+                                    <input type="text" class="form-control" name="postal_code" required value="<?= old('postal_code', $user['postal_code'] ?? '') ?>">
                                 </div><!-- End .col-sm-6 -->
 
                                 <div class="col-sm-6">
@@ -89,11 +89,35 @@
 
                             <!-- <label>Order notes (optional)</label>
                             <textarea class="form-control" cols="30" rows="4" placeholder="Notes about your order, e.g. special notes for delivery"></textarea> -->
-                               <button type="submit" name="submit"  class="btn btn-outline-primary-2 btn-order btn-block">
-                                    <span class="btn-text">Update Profile</span>
-                                    <span class="btn-hover-text">Confirm</span>
-                                </button>
+                            <div class="col-lg-3">
+                                <div class="summary profile-preview-panel">
+                                    <h3 class="summary-title text-center">Profile Picture</h3>
+                                    <div class="profile-picture-container text-center">
+
+                                        <input type="file" name="profile_picture" id="profile_picture_input"
+                                         style="display: none;">
+
+                                        <div class="profile-circle">
+                                            <img src="<?= base_url('img/user/profile/' . ($user['profile_picture'] ?? 'default.jpg')) ?>"
+                                                alt="User Profile" id="profile-img-preview">
+
+                                            <a href="javascript:void(0);" class="edit-profile-overlay"
+                                                onclick="document.getElementById('profile_picture_input').click();">
+                                                <i class="fas fa-pencil-alt"></i>
+                                                <span>Insert Picture</span>
+                                            </a>
+                                        </div>
+
+                                        <small id="file-name-help" class="form-text text-muted mt-1"></small>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" name="submit" class="btn btn-outline-primary-2 btn-order btn-block">
+                                <span class="btn-text">Update Profile</span>
+                                <span class="btn-hover-text">Confirm</span>
+                            </button>
                         </div><!-- End .col-lg-9 -->
+
                     </div><!-- End .row -->
                 </form>
             </div><!-- End .container -->

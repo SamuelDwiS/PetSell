@@ -20,7 +20,7 @@ class CreateAnimalsImagesTable extends Migration
                 'constraint' => 11,
                 'unsigned' => true,
             ],
-            'image_url' => [
+            'image_path' => [
                 'type' => 'VARCHAR',
                 'constraint' => 255,
             ],

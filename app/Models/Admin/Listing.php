@@ -7,12 +7,24 @@ use CodeIgniter\Model;
 class Listing extends Model
 {
     protected $table            = 'listings';
-    protected $primaryKey       = 'id';
+    protected $primaryKey       = 'listing_id';
     protected $useAutoIncrement = true;
     protected $returnType       = 'array';
     protected $useSoftDeletes   = false;
     protected $protectFields    = true;
-    protected $allowedFields    = [];
+    protected $allowedFields    = [
+        'user_id',
+        'category_id',
+        'title',
+        'description',
+        'price',
+        'city_location',
+        'view_count',
+        'listing_status',
+        'listing_type',
+        'created_at',
+        'updated_at'
+    ];
 
     protected bool $allowEmptyInserts = false;
     protected bool $updateOnlyChanged = true;

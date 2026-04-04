@@ -287,13 +287,13 @@
                      <div class="dropdown-menu dropdown-menu-right">
                          <ul class="compare-products">
                              <li class="compare-product">
-                                 <h4 class="compare-product-title"><a href="user/profile/dashboard">My Account</a></h4>
+                                 <h4 class="compare-product-title"><a href="<?= site_url('user/dashboard') ?>">My Account</a></h4>
                              </li>
                              <li class="compare-product">
                                  <h4 class="compare-product-title"><a href="product.html">My Listings</a></h4>
                              </li>
                              <li class="compare-product">
-                                 <h4 class="compare-product-title"><a href="user/listings/new">Add Listing</a></h4>
+                                 <h4 class="compare-product-title"><a href="<?= site_url('user/add_listing') ?>">Add Listing</a></h4>
                              </li>
                              <li class="compare-product">
                                  <h4 class="compare-product-title"><a href="product.html">Logout</a></h4>

@@ -19,10 +19,6 @@ class CreateCategoriesTable extends Migration
                 'type' => 'VARCHAR',
                 'constraint' => 100,
             ],
-            'type' => [
-                'type' => 'VARCHAR',
-                'constraint' => 50,
-            ],
            'description' => [
                 'type' => 'TEXT',
                 'null' => true,

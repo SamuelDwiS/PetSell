@@ -5,6 +5,8 @@
     <meta name="keywords" content="HTML5 Template">
     <meta name="description" content="Molla - Bootstrap eCommerce Template">
     <meta name="author" content="p-themes">
+    <!-- FontAwesome -->
+     <link rel="stylesheet" href="<?= base_url('https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css') ?>">
     <!-- Favicon -->
     <link rel="apple-touch-icon" sizes="180x180" href="<?= base_url('resource/assets/images/icons/apple-touch-icon.png') ?> ">
     <link rel="icon" type="image/png" sizes="32x32" href="<?= base_url('resource/assets/images/icons/favicon-32x32.png') ?>">
@@ -27,3 +29,4 @@
     <link rel="stylesheet" href="<?= base_url('resource/assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= base_url('resource/assets/css/skins/skin-demo-2.css') ?>">
     <link rel="stylesheet" href="<?= base_url('resource/assets/css/demos/demo-2.css') ?>">
+    

@@ -14,15 +14,20 @@ $routes->get('/', 'User\Home::index');
 // $routes->get('dashboard', 'User\Dashboard::index');
 
 $routes->group('user', ['filter' => 'login'], function ($routes) {
-    $routes->get('dashboard','User\ProfileUser::dashboard');
+    $routes->get('dashboard', 'User\ProfileUser::dashboard');
     $routes->get('profile_account', 'User\ProfileUser::accountDetails');
     $routes->post('update_profile', 'User\ProfileUser::updateProfile');
 
+    $routes->get('add_listing', 'User\ManageListing::addListing');
+    // $routes->post('add_listing', 'User\ManageListing::storeListing');
 
-    // $routes->presenter('profile', ['controller' => 'User\ProfileUser']);
-    // $routes->resource('listings', ['controller' => 'User\ManageListings']);
-    // $routes->resource('users', ['controller' => 'Users']);
-    // $routes->resource('categories', ['controller' => 'Categories']);
+    // Separate routes for animal and product listings
+    $routes->get('add_animal_listing', 'User\ManageListing::addAnimalListing');
+    $routes->post('store_animal_listing', 'User\ManageListing::storeAnimalListing');
+
+    $routes->get('add_product_listing', 'User\ManageListing::addProductListing');
+    $routes->post('store_product_listing', 'User\ManageListing::storeProductListing');
+
 });
 
 
