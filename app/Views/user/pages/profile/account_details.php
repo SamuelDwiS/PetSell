@@ -46,7 +46,7 @@
 
                             <label>Street address *</label>
                             <input type="text" class="form-control" name="street" placeholder="House number and Street name" required value="<?= old('street', $user['street'] ?? '') ?>">
-                            <!-- <input type="text" class="form-control" name="street"  placeholder="Appartments, suite, unit etc ..." required> -->
+
 
                             <div class="row">
                                 <div class="col-sm-6">
@@ -85,10 +85,7 @@
                                 <input type="checkbox" class="custom-control-input" id="checkout-diff-address">
                                 <label class="custom-control-label" for="checkout-diff-address">Ship to a different address?</label>
                             </div> -->
-                            <!-- End .custom-checkbox -->
-
-                            <!-- <label>Order notes (optional)</label>
-                            <textarea class="form-control" cols="30" rows="4" placeholder="Notes about your order, e.g. special notes for delivery"></textarea> -->
+                            <!-- End .custom-checkbox -->                        
                             <div class="col-lg-3">
                                 <div class="summary profile-preview-panel">
                                     <h3 class="summary-title text-center">Profile Picture</h3>

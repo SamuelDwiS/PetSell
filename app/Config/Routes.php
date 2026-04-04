@@ -11,6 +11,7 @@ use App\Controllers\Admin\Users;
  */
 // User Routes
 $routes->get('/', 'User\Home::index');
+$routes->get('listing/(:num)', 'User\Home::detailListing/$1');
 // $routes->get('dashboard', 'User\Dashboard::index');
 
 $routes->group('user', ['filter' => 'login'], function ($routes) {
@@ -19,7 +20,6 @@ $routes->group('user', ['filter' => 'login'], function ($routes) {
     $routes->post('update_profile', 'User\ProfileUser::updateProfile');
 
     $routes->get('add_listing', 'User\ManageListing::addListing');
-    // $routes->post('add_listing', 'User\ManageListing::storeListing');
 
     // Separate routes for animal and product listings
     $routes->get('add_animal_listing', 'User\ManageListing::addAnimalListing');
@@ -27,6 +27,10 @@ $routes->group('user', ['filter' => 'login'], function ($routes) {
 
     $routes->get('add_product_listing', 'User\ManageListing::addProductListing');
     $routes->post('store_product_listing', 'User\ManageListing::storeProductListing');
+
+    $routes->get('edit_listing/(:num)', 'User\ManageListing::editListing/$1');
+    $routes->post('edit_listing/(:num)', 'User\ManageListing::updateListing/$1');
+    $routes->get('delete_listing/(:num)', 'User\ManageListing::deleteListing/$1');
 
 });
 

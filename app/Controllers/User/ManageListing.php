@@ -491,7 +491,7 @@ class ManageListing extends BaseController
         if ($listing['listing_type'] === 'animal') {
             $data['animalDetail'] = $this->animalModel->where('listing_id', $id)->first();
             // Ambil gambar cover
-            $data['image'] = $this->animalImageModel->where('animal_detail_id', $data['animalDetail']['id'])->first();
+            $data['image'] = $this->animalImageModel->where('animal_detail_id', $data['animalDetail']['animal_detail_id'])->first();
             return view('user/pages/listings/edit_animal_listing', $data);
         } else {
             $data['productDetail'] = $this->productModel->where('listing_id', $id)->first();
@@ -547,28 +547,33 @@ class ManageListing extends BaseController
         if ($listingType === 'animal') {
             $animalDetail = $this->animalModel->where('listing_id', $id)->first();
 
-            $this->animalModel->update($animalDetail['id'], [
+            $this->animalModel->update($animalDetail['animal_detail_id'], [
                 'breed'              => $this->request->getPost('breed'),
                 'age'                => $this->request->getPost('age'),
                 'gender'             => $this->request->getPost('gender'),
                 'vaccination_status' => $this->request->getPost('vaccination_status'),
                 'weight'             => $this->request->getPost('weight_animal'),
+                'color'              => $this->request->getPost('color'),
             ]);
 
             if ($newName) {
                 // Hapus gambar lama secara fisik
-                $oldImage = $this->animalImageModel->where('animal_detail_id', $animalDetail['id'])->first();
+                $oldImage = $this->animalImageModel->where('animal_detail_id', $animalDetail['animal_detail_id'])->first();
                 if ($oldImage && file_exists(FCPATH . 'upload/user/listing/animal/' . $oldImage['image_path'])) {
                     unlink(FCPATH . 'upload/user/listing/animal/' . $oldImage['image_path']);
                 }
                 // Update path di database
-                $this->animalImageModel->where('animal_detail_id', $animalDetail['id'])->set(['image_path' => $newName])->update();
+                $this->animalImageModel->where('animal_detail_id', $animalDetail['animal_detail_id'])->set(['image_path' => $newName])->update();
             }
         } else {
             $this->productModel->where('listing_id', $id)->set([
-                'brand'     => $this->request->getPost('brand'),
-                'condition' => $this->request->getPost('condition'),
-                'stock'     => $this->request->getPost('stock'),
+                'brand'      => $this->request->getPost('brand'),
+                'condition'  => $this->request->getPost('condition'),
+                'stock'      => $this->request->getPost('stock'),
+                'weight'     => $this->request->getPost('weight') ?? '',
+                'dimensions' => $this->request->getPost('dimensions') ?? '',
+                'color'      => $this->request->getPost('color') ?? '',
+                'material'   => $this->request->getPost('material') ?? '',
             ])->update();
 
             if ($newName) {
@@ -601,7 +606,7 @@ class ManageListing extends BaseController
         // Ambil info gambar untuk dihapus dari folder
         if ($listingType === 'animal') {
             $detail = $this->animalModel->where('listing_id', $id)->first();
-            $images = $this->animalImageModel->where('animal_detail_id', $detail['id'])->findAll();
+            $images = $this->animalImageModel->where('animal_detail_id', $detail['animal_detail_id'])->findAll();
             $path = 'upload/user/listing/animal/';
         } else {
             $images = $this->productImageModel->where('listing_id', $id)->findAll();
@@ -618,7 +623,7 @@ class ManageListing extends BaseController
         // Hapus data dari database (Listing akan menghapus detail jika Anda pakai ON DELETE CASCADE di DB)
         // Jika tidak pakai CASCADE, hapus manual detailnya dulu:
         if ($listingType === 'animal') {
-            $this->animalImageModel->where('animal_detail_id', $detail['id'])->delete();
+            $this->animalImageModel->where('animal_detail_id', $detail['animal_detail_id'])->delete();
             $this->animalModel->where('listing_id', $id)->delete();
         } else {
             $this->productImageModel->where('listing_id', $id)->delete();

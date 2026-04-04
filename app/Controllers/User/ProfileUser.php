@@ -55,29 +55,28 @@ class ProfileUser extends BaseController
             ];
         }
 
-        $db = \Config\Database::connect();
 
         // Sesuaikan nama tabel: animals_details & animals_images
         $sql = "
         SELECT l.*, ai.image_path 
         FROM listings l 
-        LEFT JOIN animals_details ad ON l.id = ad.listing_id 
-        LEFT JOIN animals_images ai ON ad.id = ai.animal_detail_id AND ai.cover_image = 1
+        LEFT JOIN animals_details ad ON l.listing_id = ad.listing_id 
+        LEFT JOIN animals_images ai ON ad.animal_detail_id = ai.animal_detail_id AND ai.cover_image = true
         WHERE l.user_id = ? AND l.listing_type = 'animal'
         
         UNION ALL
         
         SELECT l.*, pi.image_path 
         FROM listings l 
-        LEFT JOIN product_details pd ON l.id = pd.listing_id 
-        LEFT JOIN product_images pi ON l.id = pi.listing_id 
+        LEFT JOIN product_details pd ON l.listing_id = pd.listing_id 
+        LEFT JOIN product_images pi ON l.listing_id = pi.listing_id 
         WHERE l.user_id = ? AND l.listing_type = 'product'
         
         ORDER BY created_at DESC
     ";
 
         try {
-            $listings = $db->query($sql, [$userId, $userId])->getResultArray();
+            $listings = $this->db->query($sql, [$userId, $userId])->getResultArray();
         } catch (\Exception $e) {
             // Jika masih error, gunakan array kosong agar halaman tidak mati
             $listings = [];

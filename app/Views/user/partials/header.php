@@ -50,8 +50,8 @@
                      <i class="icon-bars"></i>
                  </button>
 
-                 <a href="index.html" class="logo">
-                     <img src="resource/assets/images/logo.png" alt="Molla Logo" width="105" height="25">
+                 <a href="<?= site_url('/') ?>" class="logo">
+                     <img src="<?= base_url('resource/assets/images/logo.png') ?> " alt="PetSell Logo" width="105" height="25">
                  </a>
 
                  <nav class="main-nav">

@@ -105,13 +105,13 @@
 														</td>
 														<td class="action-col">
 															<div class="dropdown">
-																<button class="btn btn-outline-primary-2" id="review-<?= $item['id'] ?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+																<button class="btn btn-outline-primary-2" id="review-<?= $item['listing_id'] ?>" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
 																	Aksi <i class="icon-list-alt"></i>
 																</button>
-																<div class="dropdown-menu" aria-labelledby="review-<?= $item['id'] ?>">
-																	<a class="dropdown-item" href="<?= site_url('user/edit_listing/' . $item['id']) ?>">Edit</a>
+																<div class="dropdown-menu" aria-labelledby="review-<?= $item['listing_id'] ?>">
+																	<a class="dropdown-item" href="<?= site_url('user/edit_listing/' . $item['listing_id']) ?>">Edit</a>
 																	<div class="dropdown-divider"></div>
-																	<a class="dropdown-item text-danger" href="<?= site_url('user/delete_listing/' . $item['id']) ?>" onclick="return confirm('Apakah Anda yakin ingin menghapus iklan ini?')">Hapus</a>
+																	<a class="dropdown-item text-danger" href="<?= site_url('user/delete_listing/' . $item['listing_id']) ?>" onclick="return confirm('Apakah Anda yakin ingin menghapus iklan ini?')">Hapus</a>
 																</div>
 															</div>
 														</td>
@@ -141,13 +141,27 @@
 											<div class="card-body">
 												<h3 class="card-title">Profile Account</h3><!-- End .card-title -->
 
-												<p><?= $user['first_name'] . ' ' . $user['last_name'] ?><br>
-													<?= $user['date_of_birth'] ?><br>
-													<?= $user['street'] . ', ' . $user['city'] ?><br>
-													<?= $user['state'] ?><br>
-													<?= $user['phone_number'] ?><br>
-													<?= $user['postal_code'] ?><br>
-													<a href=" <?= site_url('user/profile_account') ?>">Edit <i class="icon-edit"></i></a>
+												<p>
+													<?php
+														$streetCity = array_filter([$user['street'] ?? '', $user['city'] ?? '']);
+														$profileDetails = array_filter([
+															trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? '')),
+															$user['date_of_birth'] ?? '',
+															implode(', ', $streetCity),
+															$user['state'] ?? '',
+															$user['phone_number'] ?? '',
+															$user['postal_code'] ?? ''
+														]);
+
+														if (!empty($profileDetails)) {
+															foreach ($profileDetails as $detail) {
+																echo esc($detail) . '<br>';
+															}
+														} else {
+															echo 'Belum ada data profil.<br>';
+														}
+													?>
+													<a href="<?= site_url('user/profile_account') ?>">Edit <i class="icon-edit"></i></a>
 												</p>
 											</div><!-- End .card-body -->
 										</div><!-- End .card-dashboard -->
