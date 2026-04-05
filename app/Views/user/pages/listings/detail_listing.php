@@ -67,7 +67,7 @@
                             </div><!-- End .product-price -->
 
                             <div class="product-content">
-                                <p><?= nl2br(esc($listing['description'])) ?></p>
+                                <p><?= nl2br((string) esc($listing['description'])) ?></p>
                             </div><!-- End .product-content -->
 
                             <?php if ($listing['listing_type'] == 'animal' && !empty($detail)): ?>
@@ -167,7 +167,7 @@
                     <div class="tab-pane fade show active" id="product-desc-tab" role="tabpanel" aria-labelledby="product-desc-link">
                         <div class="product-desc-content">
                             <h3>Product Description</h3>
-                            <p><?= nl2br(esc($listing['description'])) ?></p>
+                            <p><?= nl2br((string) esc($listing['description'])) ?></p>
                         </div><!-- End .product-desc-content -->
                     </div><!-- .End .tab-pane -->
                 </div><!-- End .tab-content -->

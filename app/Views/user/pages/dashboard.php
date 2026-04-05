@@ -74,7 +74,7 @@
 											<tbody>
 												<?php foreach ($listings as $item): ?>
 													<tr>
-														<td class="product-col">
+														<td class="product-col"  style="width: 40%;" >
 															<div class="product">
 																<figure class="product-media">
 																	<a href="#">

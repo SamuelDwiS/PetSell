@@ -4,8 +4,8 @@
 	            	<div class="row">
 	            		<div class="col-sm-6 col-lg-3">
 	            			<div class="widget widget-about">
-	            				<img src="resource/assets/images/logo.png" class="footer-logo" alt="Footer Logo" width="105" height="25">
-	            				<p>Praesent dapibus, neque id cursus ucibus, tortor neque egestas augue, eu vulputate magna eros eu erat. </p>
+	            				<img src="resource/assets/images/logo.png" class="footer-logo" alt="PetSell Logo" height="25">
+	            				<p>PetSell adalah platform marketplace terpercaya untuk menemukan, membeli, dan menjual hewan peliharaan kesayangan serta berbagai perlengkapan perawatan hewan dengan mudah dan aman.</p>
 
 	            				<div class="social-icons">
 	            					<a href="#" class="social-icon" target="_blank" title="Facebook"><i class="icon-facebook-f"></i></a>
@@ -19,43 +19,43 @@
 
 	            		<div class="col-sm-6 col-lg-3">
 	            			<div class="widget">
-	            				<h4 class="widget-title">Useful Links</h4><!-- End .widget-title -->
+	            				<h4 class="widget-title">Tautan Berguna</h4><!-- End .widget-title -->
 
 	            				<ul class="widget-list">
-	            					<li><a href="about.html">About Molla</a></li>
-	            					<li><a href="#">How to shop on Molla</a></li>
+	            					<li><a href="about.html">Tentang PetSell</a></li>
+	            					<li><a href="#">Cara Berbelanja</a></li>
 	            					<li><a href="#">FAQ</a></li>
-	            					<li><a href="contact.html">Contact us</a></li>
-	            					<li><a href="login.html">Log in</a></li>
+	            					<li><a href="contact.html">Hubungi Kami</a></li>
+	            					<li><a href="login.html">Masuk Log</a></li>
 	            				</ul><!-- End .widget-list -->
 	            			</div><!-- End .widget -->
 	            		</div><!-- End .col-sm-6 col-lg-3 -->
 
 	            		<div class="col-sm-6 col-lg-3">
 	            			<div class="widget">
-	            				<h4 class="widget-title">Customer Service</h4><!-- End .widget-title -->
+	            				<h4 class="widget-title">Layanan Pelanggan</h4><!-- End .widget-title -->
 
 	            				<ul class="widget-list">
-	            					<li><a href="#">Payment Methods</a></li>
-	            					<li><a href="#">Money-back guarantee!</a></li>
-	            					<li><a href="#">Returns</a></li>
-	            					<li><a href="#">Shipping</a></li>
-	            					<li><a href="#">Terms and conditions</a></li>
-	            					<li><a href="#">Privacy Policy</a></li>
+	            					<li><a href="#">Metode Pembayaran</a></li>
+	            					<li><a href="#">Jaminan Keamanan Transaksi</a></li>
+	            					<li><a href="#">Kebijakan Pengembalian</a></li>
+	            					<li><a href="#">Pengiriman Peliharaan</a></li>
+	            					<li><a href="#">Syarat dan Ketentuan</a></li>
+	            					<li><a href="#">Kebijakan Privasi</a></li>
 	            				</ul><!-- End .widget-list -->
 	            			</div><!-- End .widget -->
 	            		</div><!-- End .col-sm-6 col-lg-3 -->
 
 	            		<div class="col-sm-6 col-lg-3">
 	            			<div class="widget">
-	            				<h4 class="widget-title">My Account</h4><!-- End .widget-title -->
+	            				<h4 class="widget-title">Akun Saya</h4><!-- End .widget-title -->
 
 	            				<ul class="widget-list">
-	            					<li><a href="#">Sign In</a></li>
-	            					<li><a href="cart.html">View Cart</a></li>
-	            					<li><a href="#">My Wishlist</a></li>
-	            					<li><a href="#">Track My Order</a></li>
-	            					<li><a href="#">Help</a></li>
+	            					<li><a href="#">Daftar Akun Baru</a></li>
+	            					<li><a href="cart.html">Kelola Iklan (Listing)</a></li>
+	            					<li><a href="#">Wishlist Peliharaan</a></li>
+	            					<li><a href="#">Lacak Transaksi</a></li>
+	            					<li><a href="#">Bantuan Beli/Jual</a></li>
 	            				</ul><!-- End .widget-list -->
 	            			</div><!-- End .widget -->
 	            		</div><!-- End .col-sm-6 col-lg-3 -->

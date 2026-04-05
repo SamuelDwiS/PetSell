@@ -41,7 +41,6 @@ class ManageListing extends BaseController
         return view('user/pages/listings/add_listing', compact('dataCategories'));
     }
 
-    // New separate methods for animal and product listings
     public function addAnimalListing()
     {
         $dataCategories = $this->categoryModel->where('category_name', 'Animal')->findAll();
@@ -54,336 +53,113 @@ class ManageListing extends BaseController
         return view('user/pages/listings/add_product_listing', compact('dataCategories'));
     }
 
-    public function storeListing()
-    {
-        $userId = user_id(); // Pastikan helper auth sudah aktif
-        $listingType = $this->request->getPost('listing_type');
+ public function storeAnimalListing()
+{
+    $userId = user_id();
 
-        // Validate that listing_type is provided
-        if (!$listingType || !in_array($listingType, ['animal', 'product'])) {
-            return redirect()->back()->withInput()->with('error', 'Silakan pilih kategori listing (Animal atau Product).');
-        }
+    $rules = [
+        'title'         => 'required|min_length[5]',
+        'description'   => 'required',
+        'price'         => 'required|numeric',
+        'category_id'   => 'required|numeric',
+        'city_location' => 'required',
+        'breed'         => 'required',
+        'age'           => 'required',
+        'gender'        => 'required|in_list[Male,Female]',
+        'vaccination_status' => 'required|in_list[Vaccinated,Not Vaccinated]',
+        'image'         => 'uploaded[image]|is_image[image]|max_size[image,4096]',
+    ];
 
-
-        // 1. Validasi Input
-        $rules = [
-            'title'         => 'required|min_length[5]',
-            'description'   => 'required',
-            'price'         => 'required|numeric',
-            'category_id'   => 'required|numeric',
-            'city_location' => 'required',
-            'listing_type'  => 'required|in_list[animal,product]',
-        ];
-
-        // Tambahkan validasi berdasarkan tipe listing
-        if ($listingType === 'animal') {
-            $rules['breed'] = 'required';
-            $rules['age'] = 'required';
-            $rules['gender'] = 'required|in_list[Male,Female]';
-            $rules['vaccination_status'] = 'required|in_list[Vaccinated,Not Vaccinated]';
-        } elseif ($listingType === 'product') {
-            $rules['brand'] = 'required';
-            $rules['condition'] = 'required|in_list[New,Used]';
-            $rules['stock'] = 'required|numeric|greater_than[0]';
-        }
-
-        if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
-
-        // Manual file validation
-        $file = $this->request->getFile('image');
-        log_message('info', 'File debug: ' . json_encode([
-            'file_exists' => $file ? 'yes' : 'no',
-            'isValid' => $file ? $file->isValid() : 'null',
-            'hasMoved' => $file ? $file->hasMoved() : 'null',
-            'error' => $file ? $file->getError() : 'null',
-            'name' => $file ? $file->getName() : 'null',
-            'size' => $file ? $file->getSize() : 'null'
-        ]));
-
-        if (!$file || !$file->isValid() || $file->hasMoved()) {
-            log_message('error', 'File validation failed: isValid=' . ($file ? $file->isValid() : 'null') . ', hasMoved=' . ($file ? $file->hasMoved() : 'null') . ', error=' . ($file ? $file->getError() : 'null'));
-            return redirect()->back()->withInput()->with('error', 'Silakan pilih file gambar yang valid.');
-        }
-
-        // Check file type and size
-        $mime = $file->getMimeType();
-        $size = $file->getSize();
-        if (!in_array($mime, ['image/jpg', 'image/jpeg', 'image/png', 'image/webp'])) {
-            return redirect()->back()->withInput()->with('error', 'Format file tidak didukung (harus JPG/PNG/WebP).');
-        }
-        if ($size > 4096 * 1024) { // 4MB
-            return redirect()->back()->withInput()->with('error', 'Ukuran file terlalu besar (maksimal 4MB).');
-        }
-
-        $db = \Config\Database::connect();
-        $db->transStart();
-
-
-        $listingData = [
-            'user_id'       => $userId,
-            'category_id'   => $this->request->getPost('category_id'),
-            'title'         => $this->request->getPost('title'),
-            'description'   => $this->request->getPost('description'),
-            'price'         => $this->request->getPost('price'),
-            'city_location' => $this->request->getPost('city_location'),
-            'listing_type'  => $listingType,
-            'listing_status' => 'available',
-            'created_at'    => date('Y-m-d H:i:s'),
-        ];
-
-        if (!$this->listingModel->insert($listingData)) {
-            log_message('error', 'Insert listing failed: ' . json_encode($this->listingModel->errors()));
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan listing. ' . implode(', ', $this->listingModel->errors()));
-        }
-
-        $listingId = $this->listingModel->insertID();
-        if (!$listingId || $listingId <= 0) {
-            log_message('error', 'Failed to get listing insertID: ' . $listingId);
-            $db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal mendapatkan ID listing.');
-        }
-
-        log_message('info', "Listing inserted with ID: {$listingId}");
-
-
-        $targetDir = ($listingType === 'animal') ? 'upload/user/listing/animal/' : 'upload/user/listing/product/';
-
-        if (!is_dir(FCPATH . $targetDir)) {
-            if (!mkdir(FCPATH . $targetDir, 0777, true)) {
-                return redirect()->back()->withInput()->with('error', 'Gagal membuat folder upload.');
-            }
-        }
-
-        $file = $this->request->getFile('image');
-        if (!$file->isValid() || $file->hasMoved()) {
-            $db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'File gambar tidak valid.');
-        }
-
-        $newName = $file->getRandomName();
-        if (!$file->move(FCPATH . $targetDir, $newName)) {
-            $db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal upload file: ' . $file->getErrorString());
-        }
-
-        log_message('info', "File uploaded successfully: {$newName}");
-
-        if ($listingType === 'animal') {
-            if (!$this->animalModel->insert([
-                'listing_id'         => $listingId,
-                'breed'              => $this->request->getPost('breed'),
-                'age'                => $this->request->getPost('age'),
-                'gender'             => $this->request->getPost('gender'),
-                'color'              => $this->request->getPost('color'),
-                'weight'             => $this->request->getPost('weight_animal'),
-                'vaccination_status' => $this->request->getPost('vaccination_status'),
-                'created_at'         => date('Y-m-d H:i:s'),
-            ])) {
-                log_message('error', 'Insert animal detail failed: ' . json_encode($this->animalModel->errors()));
-                $db->transRollback();
-                return redirect()->back()->withInput()->with('error', 'Gagal menyimpan detail hewan.');
-            }
-
-            $animalDetailId = $this->animalModel->insertID();
-            if (!$animalDetailId || $animalDetailId <= 0) {
-                log_message('error', 'Failed to get animal detail insertID: ' . $animalDetailId);
-                $db->transRollback();
-                return redirect()->back()->withInput()->with('error', 'Gagal mendapatkan ID detail hewan.');
-            }
-
-            log_message('info', "Animal detail inserted with ID: {$animalDetailId}");
-
-            // B. Insert Image ke public.animals_images (FK: animal_detail_id)
-            $result = $this->animalImageModel->insert([
-                'animal_detail_id' => $animalDetailId,
-                'image_path'       => $newName,
-                'cover_image'      => true, // Single image is always cover
-                'created_at'       => date('Y-m-d H:i:s'),
-            ]);
-            if (!$result) {
-                log_message('error', "Animal image insert failed: " . json_encode($this->animalImageModel->errors()));
-                $db->transRollback();
-                return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar hewan.');
-            }
-        } else {
-            // A. Insert ke public.product_details
-            $productData = [
-                'listing_id'       => $listingId,
-                'brand'            => $this->request->getPost('brand'),
-                'price'            => $this->request->getPost('price'),
-                'condition'        => $this->request->getPost('condition'),
-                'stock'            => $this->request->getPost('stock'),
-                'weight'           => $this->request->getPost('weight_product') ?? '',
-                'dimensions'       => $this->request->getPost('dimensions') ?? '',
-                'color'            => $this->request->getPost('color') ?? '',
-                'material'         => $this->request->getPost('material') ?? '',
-                'created_at'       => date('Y-m-d H:i:s'),
-            ];
-
-            log_message('info', 'Product data to insert: ' . json_encode($productData));
-
-            if (!$this->productModel->insert($productData)) {
-                $modelErrors = $this->productModel->errors();
-                $dbError = $db->error();
-                $lastQuery = $db->getLastQuery();
-
-                $errorMsg = '';
-                if (!empty($modelErrors)) {
-                    $errorMsg .= 'Model errors: ' . json_encode($modelErrors) . '; ';
-                }
-                if (!empty($dbError)) {
-                    $errorMsg .= 'DB error code: ' . ($dbError['code'] ?? 'unknown') . ', message: ' . ($dbError['message'] ?? 'unknown') . '; ';
-                }
-                if (!empty($lastQuery)) {
-                    $errorMsg .= 'Last query: ' . $lastQuery;
-                }
-
-                log_message('error', 'Insert product detail failed. ' . $errorMsg);
-                $db->transRollback();
-
-                $userErrorMsg = 'Gagal menyimpan detail produk.';
-                if (!empty($dbError['message'])) {
-                    $userErrorMsg .= ' [' . $dbError['message'] . ']';
-                }
-
-                return redirect()->back()->withInput()->with('error', $userErrorMsg);
-            }
-
-            log_message('info', "Product detail inserted for listing: {$listingId}");
-
-            // B. Insert Image ke public.product_images (FK: listing_id)
-            $result = $this->productImageModel->insert([
-                'listing_id' => $listingId,
-                'image_path' => $newName,
-                'created_at' => date('Y-m-d H:i:s'),
-            ]);
-            if (!$result) {
-                log_message('error', "Product image insert failed: " . json_encode($this->productImageModel->errors()));
-                $db->transRollback();
-                return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar produk.');
-            }
-        }
-
-        $db->transComplete();
-
-        // 5. Rollback Fisik jika Transaksi Database Gagal
-        if ($db->transStatus() === false) {
-            // Log error detail
-            $error = $db->error();
-            log_message('error', 'Database transaction failed. Code: ' . $error['code'] . ' Message: ' . $error['message']);
-
-            $filePath = FCPATH . $targetDir . $newName;
-            if (file_exists($filePath)) {
-                unlink($filePath);
-            }
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data ke database. Error: ' . $error['message']);
-        }
-        return redirect()->to('user/add_listing')->with('message', 'Iklan Anda berhasil dipublikasikan!');
+    if (!$this->validate($rules)) {
+        return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
     }
 
-    public function storeAnimalListing()
-    {
-        $userId = user_id();
+    $this->db->transStart();
 
-        // Validation rules for animal listing
-        $rules = [
-            'title'         => 'required|min_length[5]',
-            'description'   => 'required',
-            'price'         => 'required|numeric',
-            'category_id'   => 'required|numeric',
-            'city_location' => 'required',
-            'breed'         => 'required',
-            'age'           => 'required',
-            'gender'        => 'required|in_list[Male,Female]',
-            'vaccination_status' => 'required|in_list[Vaccinated,Not Vaccinated]',
-            'image'         => 'uploaded[image]|mime_in[image,image/jpg,image/jpeg,image/png,image/webp]|max_size[image,4096]',
-        ];
+    // 1. Insert listing
+    $listingData = [
+        'user_id'        => $userId,
+        'category_id'    => $this->request->getPost('category_id'),
+        'title'          => $this->request->getPost('title'),
+        'description'    => $this->request->getPost('description'),
+        'price'          => $this->request->getPost('price'),
+        'city_location'  => $this->request->getPost('city_location'),
+        'listing_type'   => 'animal',
+        'listing_status' => 'available',
+        'created_at'     => date('Y-m-d H:i:s'),
+    ];
 
-        if (!$this->validate($rules)) {
-            return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
-        }
+    $listingId = $this->listingModel->insert($listingData, true);
 
-        $this->db->transStart();
-
-        // Insert main listing
-        $listingData = [
-            'user_id'       => $userId,
-            'category_id'   => $this->request->getPost('category_id'),
-            'title'         => $this->request->getPost('title'),
-            'description'   => $this->request->getPost('description'),
-            'price'         => $this->request->getPost('price'),
-            'city_location' => $this->request->getPost('city_location'),
-            'listing_type'  => 'animal',
-            'listing_status' => 'available',
-            'created_at'    => date('Y-m-d H:i:s'),
-        ];
-
-        if (!$this->listingModel->insert($listingData)) {
-            log_message('error', 'Insert listing failed: ' . json_encode($this->listingModel->errors()));
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan listing.');
-        }
-
-        $listingId = $this->listingModel->insertID();
-
-        // Upload and save image
-        $targetDir = 'upload/user/listing/animal/';
-        if (!is_dir(FCPATH . $targetDir)) {
-            mkdir(FCPATH . $targetDir, 0777, true);
-        }
-
-        $file = $this->request->getFile('image');
-        $newName = $file->getRandomName();
-        if (!$file->move(FCPATH . $targetDir, $newName)) {
-            $this->db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal upload gambar.');
-        }
-
-        // Insert animal details
-        if (!$this->animalModel->insert([
-            'listing_id'         => $listingId,
-            'breed'              => $this->request->getPost('breed'),
-            'age'                => $this->request->getPost('age'),
-            'gender'             => $this->request->getPost('gender'),
-            'color'              => $this->request->getPost('color'),
-            'weight'             => $this->request->getPost('weight'),
-            'vaccination_status' => $this->request->getPost('vaccination_status'),
-            'created_at'         => date('Y-m-d H:i:s'),
-        ])) {
-            $this->db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan detail hewan.');
-        }
-
-        $animalDetailId = $this->animalModel->insertID();
-
-        // Insert animal image
-        if (!$this->animalImageModel->insert([
-            'animal_detail_id' => $animalDetailId,
-            'image_path'       => $newName,
-            'cover_image'      => true,
-            'created_at'       => date('Y-m-d H:i:s'),
-        ])) {
-            $this->db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar hewan.');
-        }
-
-        $this->db->transComplete();
-
-        if ($this->db->transStatus() === false) {
-            $error = $this->db->error();
-            unlink(FCPATH . $targetDir . $newName);
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data: ' . $error['message']);
-        }
-
-        return redirect()->to('user/add_listing')->with('message', 'Iklan hewan berhasil dipublikasikan!');
+    if (!$listingId) {
+        return redirect()->back()->withInput()->with('error', 'Gagal menyimpan listing');
     }
+
+    // 2. Upload gambar
+    $targetDir = FCPATH . 'upload/user/listing/animal/';
+    if (!is_dir($targetDir)) {
+        mkdir($targetDir, 0777, true);
+    }
+
+    $file = $this->request->getFile('image');
+    $newName = $file->getRandomName();
+
+    if (!$file->move($targetDir, $newName)) {
+        $this->db->transRollback();
+        return redirect()->back()->withInput()->with('error', 'Gagal upload gambar');
+    }
+
+    // 3. Insert animal detail
+    $animalData = [
+        'listing_id'         => $listingId,
+        'breed'              => $this->request->getPost('breed'),
+        'age'                => $this->request->getPost('age'),
+        'gender'             => $this->request->getPost('gender'),
+        'color'              => $this->request->getPost('color'),
+       'weight' => substr($this->request->getPost('weight_animal'), 0, 5),
+        'vaccination_status' => $this->request->getPost('vaccination_status'),
+        'health_status' => $this->request->getPost('health_status'),
+        'created_at'         => date('Y-m-d H:i:s'),
+    ];
+
+    $this->animalModel->insert($animalData);
+$animalDetailId = $this->animalModel->getInsertID();
+
+if (!$animalDetailId) {
+    unlink(FCPATH . $targetDir . $newName);
+    return redirect()->back()->withInput()->with('error', 'Gagal ambil ID animal');
+}
+    // 4. Insert animal image
+    $imageData = [
+        'animal_detail_id' => $animalDetailId,
+        'image_path'       => $newName,
+        'cover_image'      => true,
+        'created_at'       => date('Y-m-d H:i:s'),
+    ];
+
+    $insertImage = $this->animalImageModel->insert($imageData);
+
+   if (!$insertImage) {
+    unlink($targetDir . $newName);
+
+    $dbError = $this->db->error();
+    dd($dbError);
+}
+
+    // 5. Commit
+    $this->db->transComplete();
+
+    if ($this->db->transStatus() === false) {
+        unlink($targetDir . $newName);
+        return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data');
+    }
+
+    return redirect()->to('user/add_listing')->with('message', 'Iklan hewan berhasil dipublikasikan');
+}
 
     public function storeProductListing()
     {
         $userId = user_id();
-
-        // Validation rules for product listing
         $rules = [
             'title'         => 'required|min_length[5]',
             'description'   => 'required',
@@ -402,7 +178,6 @@ class ManageListing extends BaseController
 
         $this->db->transStart();
 
-        // Insert main listing
         $listingData = [
             'user_id'       => $userId,
             'category_id'   => $this->request->getPost('category_id'),
@@ -415,14 +190,12 @@ class ManageListing extends BaseController
             'created_at'    => date('Y-m-d H:i:s'),
         ];
 
-        if (!$this->listingModel->insert($listingData)) {
+        $listingId = $this->listingModel->insert($listingData);
+        if (!$listingId) {
             log_message('error', 'Insert listing failed: ' . json_encode($this->listingModel->errors()));
             return redirect()->back()->withInput()->with('error', 'Gagal menyimpan listing.');
         }
 
-        $listingId = $this->listingModel->insertID();
-
-        // Upload and save image
         $targetDir = 'upload/user/listing/product/';
         if (!is_dir(FCPATH . $targetDir)) {
             mkdir(FCPATH . $targetDir, 0777, true);
@@ -435,7 +208,6 @@ class ManageListing extends BaseController
             return redirect()->back()->withInput()->with('error', 'Gagal upload gambar.');
         }
 
-        // Insert product details
         $productData = [
             'listing_id' => $listingId,
             'brand'      => $this->request->getPost('brand'),
@@ -449,17 +221,22 @@ class ManageListing extends BaseController
             'created_at' => date('Y-m-d H:i:s'),
         ];
 
-        if (!$this->productModel->insert($productData)) {
+        $productDetailId = $this->productModel->insert($productData);
+        if ($productDetailId === false) {
             $this->db->transRollback();
-            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan detail produk.');
+            $dbError = $this->db->error() ?? [];
+            $modelErrors = $this->productModel->errors() ?? [];
+            $errorMsg = 'Gagal menyimpan detail produk. DB Error: ' . json_encode($dbError) . ' Model errors: ' . json_encode($modelErrors);
+            return redirect()->back()->withInput()->with('error', $errorMsg);
         }
 
-        // Insert product image
-        if (!$this->productImageModel->insert([
+        $productImageId = $this->productImageModel->insert([
             'listing_id' => $listingId,
             'image_path' => $newName,
             'created_at' => date('Y-m-d H:i:s'),
-        ])) {
+        ]);
+
+        if ($productImageId === false) {
             $this->db->transRollback();
             return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar produk.');
         }
@@ -490,12 +267,12 @@ class ManageListing extends BaseController
 
         if ($listing['listing_type'] === 'animal') {
             $data['animalDetail'] = $this->animalModel->where('listing_id', $id)->first();
-            // Ambil gambar cover
+
             $data['image'] = $this->animalImageModel->where('animal_detail_id', $data['animalDetail']['animal_detail_id'])->first();
             return view('user/pages/listings/edit_animal_listing', $data);
         } else {
             $data['productDetail'] = $this->productModel->where('listing_id', $id)->first();
-            // Ambil gambar produk
+
             $data['image'] = $this->productImageModel->where('listing_id', $id)->first();
             return view('user/pages/listings/edit_product_listing', $data);
         }
@@ -510,7 +287,6 @@ class ManageListing extends BaseController
 
         $listingType = $listing['listing_type'];
 
-        // 1. Validasi Dasar
         $rules = [
             'title'       => 'required|min_length[5]',
             'description' => 'required',
@@ -524,7 +300,6 @@ class ManageListing extends BaseController
 
         $this->db->transStart();
 
-        // 2. Update Tabel Utama (Listings)
         $this->listingModel->update($id, [
             'category_id'   => $this->request->getPost('category_id'),
             'title'         => $this->request->getPost('title'),
@@ -534,7 +309,6 @@ class ManageListing extends BaseController
             'updated_at'    => date('Y-m-d H:i:s'),
         ]);
 
-        // 3. Kelola File Gambar Baru (Jika Ada)
         $file = $this->request->getFile('image');
         $newName = null;
         if ($file && $file->isValid() && !$file->hasMoved()) {
@@ -543,7 +317,6 @@ class ManageListing extends BaseController
             $file->move(FCPATH . $targetDir, $newName);
         }
 
-        // 4. Update Detail Berdasarkan Tipe
         if ($listingType === 'animal') {
             $animalDetail = $this->animalModel->where('listing_id', $id)->first();
 
@@ -557,12 +330,10 @@ class ManageListing extends BaseController
             ]);
 
             if ($newName) {
-                // Hapus gambar lama secara fisik
                 $oldImage = $this->animalImageModel->where('animal_detail_id', $animalDetail['animal_detail_id'])->first();
                 if ($oldImage && file_exists(FCPATH . 'upload/user/listing/animal/' . $oldImage['image_path'])) {
                     unlink(FCPATH . 'upload/user/listing/animal/' . $oldImage['image_path']);
                 }
-                // Update path di database
                 $this->animalImageModel->where('animal_detail_id', $animalDetail['animal_detail_id'])->set(['image_path' => $newName])->update();
             }
         } else {
@@ -603,7 +374,6 @@ class ManageListing extends BaseController
 
         $listingType = $listing['listing_type'];
 
-        // Ambil info gambar untuk dihapus dari folder
         if ($listingType === 'animal') {
             $detail = $this->animalModel->where('listing_id', $id)->first();
             $images = $this->animalImageModel->where('animal_detail_id', $detail['animal_detail_id'])->findAll();
@@ -612,16 +382,12 @@ class ManageListing extends BaseController
             $images = $this->productImageModel->where('listing_id', $id)->findAll();
             $path = 'upload/user/listing/product/';
         }
-
-        // Hapus file fisik
         foreach ($images as $img) {
             if (file_exists(FCPATH . $path . $img['image_path'])) {
                 unlink(FCPATH . $path . $img['image_path']);
             }
         }
 
-        // Hapus data dari database (Listing akan menghapus detail jika Anda pakai ON DELETE CASCADE di DB)
-        // Jika tidak pakai CASCADE, hapus manual detailnya dulu:
         if ($listingType === 'animal') {
             $this->animalImageModel->where('animal_detail_id', $detail['animal_detail_id'])->delete();
             $this->animalModel->where('listing_id', $id)->delete();

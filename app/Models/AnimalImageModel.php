@@ -17,7 +17,6 @@ class AnimalImageModel extends Model
         'image_path',
         'cover_image',
         'created_at',
-        'updated_at'
     ];
 
     protected bool $allowEmptyInserts = false;

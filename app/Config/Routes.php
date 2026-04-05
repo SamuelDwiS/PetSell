@@ -21,7 +21,6 @@ $routes->group('user', ['filter' => 'login'], function ($routes) {
 
     $routes->get('add_listing', 'User\ManageListing::addListing');
 
-    // Separate routes for animal and product listings
     $routes->get('add_animal_listing', 'User\ManageListing::addAnimalListing');
     $routes->post('store_animal_listing', 'User\ManageListing::storeAnimalListing');
 

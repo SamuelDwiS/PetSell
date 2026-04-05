@@ -90,6 +90,10 @@
                                     </select>
                                 </div>
                                 <div class="col-sm-6">
+                                    <label>Health Status</label>
+                                    <input type="text" name="health_status" class="form-control">
+                                </div>
+                                <div class="col-sm-6">
                                     <label>Weight (Kg)</label>
                                     <input type="text" name="weight" class="form-control">
                                 </div>
@@ -162,7 +166,7 @@
 
         if (container) container.remove();
         if (fileInput) fileInput.value = '';
-    }
+    }   
 </script>
 
 <style>
