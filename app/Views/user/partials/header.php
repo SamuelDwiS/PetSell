@@ -96,10 +96,10 @@
              <div class="header-right">
                  <div class="header-search">
                      <a href="#" class="search-toggle" role="button" title="Search"><i class="icon-search"></i></a>
-                     <form action="#" method="get">
+                     <form action="<?= base_url('/') ?>" method="get">
                          <div class="header-search-wrapper">
                              <label for="q" class="sr-only">Search</label>
-                             <input type="search" class="form-control" name="q" id="q" placeholder="Search in..." required>
+                             <input type="search" class="form-control" name="search" id="q" placeholder="Search listing or product  ..." value="<?= esc($keyword ?? '') ?>"  required>
                          </div><!-- End .header-search-wrapper -->
                      </form>
                  </div><!-- End .header-search -->
@@ -117,7 +117,7 @@
                              </li>
                              <li class="compare-product">
                                  <a href="#" class="btn-remove" title="Remove Product"><i class="icon-close"></i></a>
-                                 <h4 class="compare-product-title"><a href="product.html">Logout</a></h4>
+                                 <h4 class="compare-product-title"><a href="/logout">Logout</a></h4>
                              </li>
                          </ul>
 
